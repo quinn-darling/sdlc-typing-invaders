@@ -1,5 +1,5 @@
 import { pickRandomWord, tierForLevel } from '../data/words'
-import type { GameSnapshot, Invader, GamePhase } from './types'
+import type { Burst, GameSnapshot, Invader, GamePhase } from './types'
 
 const MAX_INVADERS = 8
 const SPAWN_INTERVAL_MS = 2200
@@ -21,6 +21,7 @@ export class TypingInvadersEngine {
   private width = 800
   private height = 520
   private lastTime = 0
+  private bursts: Burst[] = []
 
   private readonly rng: () => number
 
@@ -45,6 +46,7 @@ export class TypingInvadersEngine {
     this.fallSpeed = BASE_FALL_SPEED
     this.spawnTimer = 0
     this.levelTimer = 0
+    this.bursts = []
     this.spawnInvader()
   }
 
@@ -53,6 +55,10 @@ export class TypingInvadersEngine {
     const dt = this.lastTime ? (now - this.lastTime) / 1000 : 0
     this.lastTime = now
     if (dt <= 0 || dt > 0.2) return
+
+    this.bursts = this.bursts
+      .map((b) => ({ ...b, ttl: b.ttl - dt }))
+      .filter((b) => b.ttl > 0)
 
     this.spawnTimer += dt * 1000
     const spawnInterval = Math.max(900, SPAWN_INTERVAL_MS - this.level * 140)
@@ -122,6 +128,7 @@ export class TypingInvadersEngine {
       wordsDestroyed: this.wordsDestroyed,
       fallSpeed: this.fallSpeed,
       highlightedId,
+      bursts: [...this.bursts],
     }
   }
 
@@ -145,9 +152,11 @@ export class TypingInvadersEngine {
     const matches = this.invaders.filter((inv) =>
       inv.text.toLowerCase().startsWith(buf),
     )
-    const exact = matches.find((inv) => inv.text.toLowerCase() === buf)
-    if (!exact) return
+    const exactMatches = matches.filter((inv) => inv.text.toLowerCase() === buf)
+    if (exactMatches.length === 0) return
+    const exact = exactMatches.reduce((best, cur) => (cur.y > best.y ? cur : best))
 
+    this.bursts.push({ x: exact.x, y: exact.y + 18, ttl: 0.35 })
     this.invaders = this.invaders.filter((i) => i.id !== exact.id)
     this.score += exact.text.length * 10 * this.level
     this.wordsDestroyed += 1

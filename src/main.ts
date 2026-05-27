@@ -17,7 +17,7 @@ app.innerHTML = `
       </div>
     </header>
     <main class="arena-wrap">
-      <canvas id="arena" width="960" height="560" aria-label="Playfield"></canvas>
+      <canvas id="arena" width="960" height="560" tabindex="0" aria-label="Playfield — click here then type"></canvas>
       <div id="overlay" class="overlay hidden">
         <p id="overlay-title" class="overlay-title"></p>
         <p id="overlay-sub" class="overlay-sub"></p>
@@ -26,8 +26,8 @@ app.innerHTML = `
       </div>
     </main>
     <footer class="input-bar">
-      <label for="typed">Your input</label>
-      <output id="typed" class="typed" for="typed"></output>
+      <span class="input-label">Your input</span>
+      <output id="typed" class="typed" aria-live="polite"></output>
       <p class="help">Letters only · Backspace edits · Enter starts or clears buffer</p>
     </footer>
   </div>
@@ -133,6 +133,18 @@ function drawFrame(): void {
     drawInvader(inv, inv.id === snap.highlightedId, snap.buffer)
   }
 
+  for (const burst of snap.bursts) {
+    const t = burst.ttl / 0.35
+    const radius = 12 + (1 - t) * 28
+    ctx.beginPath()
+    ctx.arc(burst.x, burst.y, radius, 0, Math.PI * 2)
+    ctx.strokeStyle = `rgba(240, 171, 252, ${t * 0.9})`
+    ctx.lineWidth = 3 * t
+    ctx.stroke()
+    ctx.fillStyle = `rgba(56, 189, 248, ${t * 0.35})`
+    ctx.fill()
+  }
+
   scoreEl.textContent = String(snap.score)
   livesEl.textContent = String(snap.lives)
   levelEl.textContent = String(snap.level)
@@ -165,9 +177,18 @@ function onKeyDown(e: KeyboardEvent): void {
   engine.handleKey(e.key)
 }
 
-overlayBtn.addEventListener('click', () => engine.handleKey('Enter'))
+function focusArena(): void {
+  canvas.focus({ preventScroll: true })
+}
+
+overlayBtn.addEventListener('click', () => {
+  focusArena()
+  engine.handleKey('Enter')
+})
+canvas.addEventListener('click', focusArena)
 window.addEventListener('keydown', onKeyDown)
 window.addEventListener('resize', resizeCanvas)
 
 resizeCanvas()
+focusArena()
 requestAnimationFrame(loop)

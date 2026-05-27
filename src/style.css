@@ -98,6 +98,11 @@ h1 {
   height: min(56vh, 560px);
   background: #020617;
   cursor: crosshair;
+  outline: none;
+}
+
+#arena:focus-visible {
+  box-shadow: inset 0 0 0 2px #38bdf8;
 }
 
 .overlay {
@@ -159,7 +164,7 @@ h1 {
   border: 1px solid #334155;
 }
 
-.input-bar label {
+.input-label {
   display: block;
   font-size: 0.7rem;
   text-transform: uppercase;

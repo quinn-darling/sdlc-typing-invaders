@@ -40,7 +40,8 @@ After the workflow runs, the game is available at:
 
 ## PRD
 
-Product requirements live in Notion: [Planning for SDLC Workshop](https://www.notion.so/cursorai/Planning-for-SDLC-Workshop-36dda74ef045802caa0dc6a009112c42).
+- Local copy: [prd.md](./prd.md)
+- Notion: [Planning for SDLC Workshop](https://www.notion.so/cursorai/Planning-for-SDLC-Workshop-36dda74ef045802caa0dc6a009112c42)
 
 ## License
 

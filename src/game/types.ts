@@ -7,6 +7,12 @@ export interface Invader {
   y: number
 }
 
+export interface Burst {
+  x: number
+  y: number
+  ttl: number
+}
+
 export interface GameSnapshot {
   phase: GamePhase
   score: number
@@ -17,4 +23,5 @@ export interface GameSnapshot {
   wordsDestroyed: number
   fallSpeed: number
   highlightedId: number | null
+  bursts: readonly Burst[]
 }
